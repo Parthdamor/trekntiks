@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Scan Test - EventHub</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .qr-display {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .qr-code {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            display: inline-block;
+            margin: 10px;
+        }
+        .url-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+        .button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .button:hover {
+            background: #45a049;
+        }
+        .button.secondary {
+            background: #2196F3;
+        }
+        .button.secondary:hover {
+            background: #1976D2;
+        }
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid #4CAF50;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .step {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎫 EventHub QR Scan Test</h1>
+        
+        <div class="test-section">
+            <h2>📱 Phone Scanner Test</h2>
+            <p>Test karo k phone na scanner app thi QR code scan karyo to database ma entry thay che k nai.</p>
+            
+            <div class="instructions">
+                <h3>📋 Testing Steps:</h3>
+                <div class="step">
+                    <strong>Step 1:</strong> Generate test QR code:
+                    <div class="url-box">node server/generate-test-qr.js</div>
+                </div>
+                <div class="step">
+                    <strong>Step 2:</strong> Open generated test-qr-code.png file
+                </div>
+                <div class="step">
+                    <strong>Step 3:</strong> Scan with phone scanner app (Camera, Google Lens, etc.)
+                </div>
+                <div class="step">
+                    <strong>Step 4:</strong> Check if it opens EventHub validation page
+                </div>
+                <div class="step">
+                    <strong>Step 5:</strong> Check database for scan entry:
+                    <div class="url-box">node server/test-qr-scan-tracking.js</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>🔗 Manual Test URLs</h2>
+            <p>Aa URLs manually test kari sako cho:</p>
+            
+            <div class="step">
+                <strong>Local Development:</strong>
+                <div class="url-box">http://localhost:3000/validate-ticket/BOOK123456</div>
+                <a href="http://localhost:3000/validate-ticket/BOOK123456" class="button" target="_blank">Test Local</a>
+            </div>
+            
+            <div class="step">
+                <strong>Production:</strong>
+                <div class="url-box">https://your-domain.com/validate-ticket/BOOK123456</div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>🛠️ Troubleshooting</h2>
+            
+            <div class="step">
+                <strong>Issue:</strong> Database ma entry nathi thati
+                <br><strong>Solution:</strong> 
+                <ul>
+                    <li>Check k server running chhe</li>
+                    <li>Check k ticket_scans table exist kare chhe</li>
+                    <li>Check browser console for errors</li>
+                </ul>
+            </div>
+            
+            <div class="step">
+                <strong>Issue:</strong> QR code scan nathi thato
+                <br><strong>Solution:</strong>
+                <ul>
+                    <li>Make sure QR code ma correct validation URL chhe</li>
+                    <li>Check k phone internet connection chhe</li>
+                    <li>Try different scanner apps</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>📊 Database Check Commands</h2>
+            
+            <div class="step">
+                <strong>Check all scans:</strong>
+                <div class="url-box">SELECT * FROM ticket_scans;</div>
+            </div>
+            
+            <div class="step">
+                <strong>Check specific booking scans:</strong>
+                <div class="url-box">SELECT * FROM ticket_scans WHERE booking_id = 1;</div>
+            </div>
+            
+            <div class="step">
+                <strong>Check scan count:</strong>
+                <div class="url-box">SELECT COUNT(*) as total_scans FROM ticket_scans;</div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>🎯 Expected Behavior</h2>
+            <p>Jyare tame phone scanner thi QR code scan karo cho:</p>
+            <ol>
+                <li>Scanner app EventHub validation URL open karse</li>
+                <li>Page automatically booking validate karse</li>
+                <li>Database ma ticket_scans table ma entry create/update thase</li>
+                <li>Success message show thase with booking details</li>
+                <li>Scan count increment thase for multiple scans</li>
+            </ol>
+        </div>
+    </div>
+</body>
+</html>

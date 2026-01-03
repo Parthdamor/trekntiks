@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Selection Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        .price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #dc2626;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .total {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #b91c1c;
+        }
+        .debug {
+            font-size: 12px;
+            color: #666;
+            margin: 10px 0;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🎭 Shakespeare's Hamlet</h2>
+        
+        <div class="price">$85 per ticket</div>
+        
+        <label for="ticketSelect">Number of tickets:</label>
+        <select id="ticketSelect" class="input">
+            <option value="1">1 ticket</option>
+            <option value="2">2 tickets</option>
+            <option value="3">3 tickets</option>
+            <option value="4">4 tickets</option>
+            <option value="5">5 tickets</option>
+            <option value="6">6 tickets</option>
+            <option value="7">7 tickets</option>
+            <option value="8">8 tickets</option>
+            <option value="9">9 tickets</option>
+            <option value="10">10 tickets</option>
+            <option value="15">15 tickets</option>
+            <option value="20">20 tickets</option>
+            <option value="25">25 tickets</option>
+            <option value="30">30 tickets</option>
+            <option value="50">50 tickets</option>
+        </select>
+        
+        <label for="manualInput">Or enter manually:</label>
+        <input 
+            type="number" 
+            id="manualInput" 
+            class="input" 
+            min="1" 
+            max="100" 
+            value="1"
+            placeholder="Type number (e.g., 5)"
+        >
+        
+        <div class="debug">
+            <strong>Debug Info:</strong><br>
+            Selected Quantity: <span id="selectedQty">1</span><br>
+            Available Tickets: <span id="availableTickets">100</span><br>
+            Input Method: <span id="inputMethod">Dropdown</span>
+        </div>
+        
+        <div class="total">
+            Total: $<span id="totalPrice">85.00</span>
+        </div>
+        
+        <button class="btn" onclick="bookTickets()">
+            🎫 Book Now
+        </button>
+    </div>
+
+    <script>
+        let quantity = 1;
+        const pricePerTicket = 85;
+        
+        const selectElement = document.getElementById('ticketSelect');
+        const inputElement = document.getElementById('manualInput');
+        const totalElement = document.getElementById('totalPrice');
+        const qtyElement = document.getElementById('selectedQty');
+        const methodElement = document.getElementById('inputMethod');
+        
+        function updateTotal() {
+            const total = quantity * pricePerTicket;
+            totalElement.textContent = total.toFixed(2);
+            qtyElement.textContent = quantity;
+        }
+        
+        // Dropdown change
+        selectElement.addEventListener('change', function() {
+            quantity = parseInt(this.value) || 1;
+            inputElement.value = quantity;
+            methodElement.textContent = 'Dropdown';
+            updateTotal();
+            console.log('Dropdown selected:', quantity);
+        });
+        
+        // Manual input change
+        inputElement.addEventListener('input', function() {
+            quantity = parseInt(this.value) || 1;
+            if (quantity < 1) quantity = 1;
+            if (quantity > 100) quantity = 100;
+            
+            // Update dropdown to match if possible
+            if (selectElement.querySelector(`option[value="${quantity}"]`)) {
+                selectElement.value = quantity;
+            }
+            
+            methodElement.textContent = 'Manual Input';
+            updateTotal();
+            console.log('Manual input:', quantity);
+        });
+        
+        function bookTickets() {
+            alert(`Booking ${quantity} tickets for $${(quantity * pricePerTicket).toFixed(2)}`);
+        }
+        
+        // Initialize
+        updateTotal();
+    </script>
+</body>
+</html>
