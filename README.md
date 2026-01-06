@@ -740,4 +740,5 @@ For support and questions:
 
 **EventHub** - Professional Event Management Made Simple! 🎉✨
 
-Built with ❤️ using modern web technologies for scalable event management.
+Built with ❤️ using modern web technologies for scalable event management.#   t r e k n t i k s  
+ 
