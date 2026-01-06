@@ -25,7 +25,7 @@ const Footer = () => {
                 </div>
               </div>
               <span className="text-2xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent group-hover:from-primary-300 group-hover:to-white transition-all duration-300">
-                EventHub
+                TrekNTiks
               </span>
             </Link>
             <p className="text-gray-300 mb-4 max-w-md">
@@ -107,15 +107,15 @@ const Footer = () => {
             <ul className="space-y-3">
               <li className="flex items-center space-x-2">
                 <Mail className="h-4 w-4 text-primary-400" />
-                <span className="text-gray-300">info@eventhub.com</span>
+                <span className="text-gray-300">trekntiks@gmail.com</span>
               </li>
               <li className="flex items-center space-x-2">
                 <Phone className="h-4 w-4 text-primary-400" />
-                <span className="text-gray-300">+1 (555) 123-4567</span>
+                <span className="text-gray-300">+91 9428594280</span>
               </li>
               <li className="flex items-center space-x-2">
                 <MapPin className="h-4 w-4 text-primary-400" />
-                <span className="text-gray-300">New York, NY</span>
+                <span className="text-gray-300">Ahmedabad, Gujarat, India</span>
               </li>
             </ul>
           </div>
@@ -124,7 +124,7 @@ const Footer = () => {
         {/* Bottom Section */}
         <div className="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-400 text-sm">
-            © {currentYear} EventHub. All rights reserved.
+            © {currentYear} TrekNTiks. All rights reserved.
           </p>
           <div className="flex space-x-6 mt-4 md:mt-0">
             <a href="/privacy" className="text-gray-400 hover:text-white text-sm transition-colors">

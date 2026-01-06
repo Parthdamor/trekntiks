@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Ticket Types API</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #1a1f2e; color: white; }
+        .ticket { border: 2px solid #444; padding: 15px; margin: 10px 0; border-radius: 8px; }
+        .ticket h3 { margin: 0 0 10px 0; }
+        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #45a049; }
+        pre { background: #2d3548; padding: 10px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🎫 Ticket Types API Test</h1>
+    
+    <div>
+        <label>Event ID: </label>
+        <input type="number" id="eventId" value="26" style="padding: 5px; width: 100px;">
+        <button onclick="fetchTicketTypes()">Fetch Ticket Types</button>
+    </div>
+    
+    <div id="result" style="margin-top: 20px;"></div>
+    
+    <script>
+        async function fetchTicketTypes() {
+            const eventId = document.getElementById('eventId').value;
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.innerHTML = '<p>Loading...</p>';
+            
+            try {
+                const response = await fetch(`http://localhost:5000/api/events/${eventId}/ticket-types`);
+                const data = await response.json();
+                
+                console.log('API Response:', data);
+                
+                if (data.success && data.data && data.data.length > 0) {
+                    let html = `<h2>✅ Found ${data.data.length} Ticket Types</h2>`;
+                    
+                    data.data.forEach(ticket => {
+                        html += `
+                            <div class="ticket" style="border-color: ${ticket.color}">
+                                <h3 style="color: ${ticket.color}">${ticket.name} Ticket</h3>
+                                <p><strong>Price:</strong> ₹${ticket.price}</p>
+                                <p><strong>Available:</strong> ${ticket.available_tickets} / ${ticket.total_tickets}</p>
+                                <p><strong>Description:</strong> ${ticket.description}</p>
+                                <p><strong>Benefits:</strong> ${ticket.benefits ? ticket.benefits.join(', ') : 'None'}</p>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '<h3>Raw Response:</h3><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = `
+                        <h2>❌ No Ticket Types Found</h2>
+                        <p>Event ${eventId} has no ticket types in database.</p>
+                        <h3>Raw Response:</h3>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <h2>❌ Error</h2>
+                    <p>${error.message}</p>
+                    <p>Make sure server is running on http://localhost:5000</p>
+                `;
+                console.error('Error:', error);
+            }
+        }
+        
+        // Auto-fetch on load
+        window.onload = () => fetchTicketTypes();
+    </script>
+</body>
+</html>

@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from 'react-query';
 import { Calendar, MapPin, Clock, Users, Star, ArrowLeft, Ticket } from 'lucide-react';
-import { eventsAPI, bookingsAPI } from '../services/api';
+import { eventsAPI, bookingsAPI, ticketTypesAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import LoadingSpinner from '../components/UI/LoadingSpinner';
 import PaymentModal from '../components/Payment/PaymentModal';
 import TicketSelector from '../components/TicketSelector';
-import EnhancedReviews from '../components/Reviews/EnhancedReviews';
-import VenueMap from '../components/Maps/VenueMap';
+import TicketTypeSelector from '../components/TicketTypes/TicketTypeSelector';
+// import EnhancedReviews from '../components/Reviews/EnhancedReviews'; // REMOVED
+// import VenueMap from '../components/Maps/VenueMap'; // REMOVED
 import SocialActions from '../components/Social/SocialActions';
 import Price from '../components/Currency/Price';
 import { format } from 'date-fns';
@@ -19,6 +20,7 @@ const EventDetails = () => {
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const [quantity, setQuantity] = useState(1);
+  const [selectedTicketType, setSelectedTicketType] = useState(null);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [canReview, setCanReview] = useState(false);
 
@@ -28,6 +30,27 @@ const EventDetails = () => {
     () => eventsAPI.getEvent(id),
     {
       enabled: !!id,
+    }
+  );
+
+  // Fetch ticket types for this event
+  const { data: ticketTypesData, isLoading: ticketTypesLoading } = useQuery(
+    ['ticketTypes', id],
+    () => ticketTypesAPI.getTicketTypes(id),
+    {
+      enabled: !!id,
+      onSuccess: (data) => {
+        console.log('🎫 Ticket types response:', data);
+        // Auto-select first ticket type
+        const types = data?.data || data || [];
+        if (Array.isArray(types) && types.length > 0 && !selectedTicketType) {
+          setSelectedTicketType(types[0]);
+        }
+      },
+      onError: (error) => {
+        console.error('❌ Failed to fetch ticket types:', error);
+        // Don't show error to user - ticket types are optional
+      }
     }
   );
 
@@ -89,13 +112,19 @@ const EventDetails = () => {
   }
 
   const event = eventData.data;
-  const totalPrice = event.price * quantity;
+  const ticketTypes = Array.isArray(ticketTypesData?.data) 
+    ? ticketTypesData.data 
+    : Array.isArray(ticketTypesData) 
+    ? ticketTypesData 
+    : [];
+  const currentTicketPrice = selectedTicketType?.price || event.price;
+  const totalPrice = currentTicketPrice * quantity;
   
   // Check if event is completed (past its date)
   const isEventCompleted = new Date(event.eventDate) < new Date();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 particle-bg">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:from-[#0a0e1a] dark:via-[#0a0e1a] dark:to-[#0f1419] particle-bg transition-colors duration-300">
       {/* Back Button */}
       <div className="glass-card border-b border-white/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -238,17 +267,17 @@ const EventDetails = () => {
               )}
             </div>
 
-            {/* Venue Map */}
-            <div className="mb-8 animate-slide-up">
+            {/* Venue Map - REMOVED */}
+            {/* <div className="mb-8 animate-slide-up">
               <h2 className="text-2xl font-bold text-gradient-primary mb-4 animate-text-glow">📍 Venue Location</h2>
               <VenueMap venue={event.venue} event={event} />
-            </div>
+            </div> */}
 
-            {/* Reviews */}
-            <div className="mb-8 animate-slide-up" style={{animationDelay: '0.3s'}}>
+            {/* Reviews - REMOVED */}
+            {/* <div className="mb-8 animate-slide-up" style={{animationDelay: '0.3s'}}>
               <h2 className="text-2xl font-bold text-gradient-primary mb-4 animate-text-glow">⭐ Reviews & Ratings</h2>
               <EnhancedReviews eventId={event.id} canReview={canReview} />
-            </div>
+            </div> */}
           </div>
 
           {/* Booking Sidebar */}
@@ -288,17 +317,24 @@ const EventDetails = () => {
               ) : event.availableTickets > 0 ? (
                 /* Event Available for Booking */
                 <div className="space-y-4 relative z-20">
-                  {/* Ticket Selector Component */}
+                  {/* Ticket Types Selector */}
+                  <TicketTypeSelector
+                    ticketTypes={ticketTypes}
+                    selectedTicketType={selectedTicketType}
+                    onSelect={setSelectedTicketType}
+                  />
+
+                  {/* Ticket Quantity Selector */}
                   <div className="relative z-30">
                     <TicketSelector
                       initialQuantity={quantity}
                       onQuantityChange={setQuantity}
-                      maxTickets={Math.min(100, event.availableTickets || 100)}
+                      maxTickets={Math.min(100, selectedTicketType?.available_tickets || event.availableTickets || 100)}
                     />
                   </div>
 
-                  <div className="border-t pt-4">
-                    <div className="flex justify-between text-lg font-semibold">
+                  <div className="border-t pt-4 dark:border-gray-700">
+                    <div className="flex justify-between text-lg font-semibold text-gray-900 dark:text-gray-100">
                       <span>Total:</span>
                       <span><Price amount={totalPrice} size="lg" /></span>
                     </div>
@@ -341,6 +377,7 @@ const EventDetails = () => {
         onClose={() => setShowPaymentModal(false)}
         event={event}
         quantity={quantity}
+        selectedTicketType={selectedTicketType}
         onSuccess={handlePaymentSuccess}
       />
     </div>

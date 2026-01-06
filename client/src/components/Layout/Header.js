@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import { 
   Calendar, 
   User, 
@@ -10,13 +11,16 @@ import {
   Bell,
   Ticket,
   Shield,
-  Heart
+  Heart,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { usersAPI } from '../../services/api';
 
 const Header = () => {
   const { user, isAuthenticated, logout } = useAuth();
+  const { toggleTheme, isDark } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -50,7 +54,7 @@ const Header = () => {
   ];
 
   return (
-    <header className="bg-white/95 backdrop-blur-md shadow-lg border-b border-gray-200/50 sticky top-0 z-40 transition-all duration-300">
+    <header className="bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-lg border-b border-gray-200/50 dark:border-gray-700/50 sticky top-0 z-40 transition-all duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
@@ -61,8 +65,8 @@ const Header = () => {
                 <Calendar className="h-6 w-6 text-white" />
               </div>
             </div>
-            <span className="text-2xl font-bold bg-gradient-to-r from-primary-600 to-primary-800 bg-clip-text text-transparent group-hover:from-primary-700 group-hover:to-primary-900 transition-all duration-300">
-              EventHub
+            <span className="text-2xl font-bold bg-gradient-to-r from-primary-600 to-primary-800 dark:from-primary-400 dark:to-primary-600 bg-clip-text text-transparent group-hover:from-primary-700 group-hover:to-primary-900 dark:group-hover:from-primary-300 dark:group-hover:to-primary-500 transition-all duration-300">
+              TrekNTiks
             </span>
           </Link>
 
@@ -89,6 +93,26 @@ const Header = () => {
 
           {/* User Menu */}
           <div className="flex items-center space-x-4">
+            {/* Theme Toggle Button */}
+            <button
+              onClick={toggleTheme}
+              className="relative p-3 text-gray-600 hover:text-primary-600 dark:text-gray-300 dark:hover:text-primary-400 transition-all duration-500 rounded-xl hover:bg-primary-50 dark:hover:bg-gray-800 group overflow-hidden"
+              aria-label="Toggle theme"
+            >
+              <div className="relative z-10">
+                {isDark ? (
+                  <Sun className="h-5 w-5 transform group-hover:rotate-180 transition-transform duration-500 animate-fade-in" />
+                ) : (
+                  <Moon className="h-5 w-5 transform group-hover:-rotate-12 transition-transform duration-500 animate-fade-in" />
+                )}
+              </div>
+              
+              {/* Animated background glow */}
+              <div className="absolute inset-0 bg-gradient-to-r from-yellow-400 via-orange-400 to-pink-400 dark:from-blue-400 dark:via-purple-400 dark:to-indigo-400 rounded-xl opacity-0 group-hover:opacity-20 transition-opacity duration-500 blur-sm"></div>
+              
+              {/* Rotating ring animation */}
+              <div className="absolute inset-0 border-2 border-primary-400 dark:border-purple-400 rounded-xl opacity-0 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500"></div>
+            </button>
             
             {isAuthenticated ? (
               <>

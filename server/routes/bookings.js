@@ -54,7 +54,7 @@ router.post('/', authenticateToken, validateBooking, async (req, res) => {
   try {
     await client.query('BEGIN');
 
-    const { eventId, quantity, specialRequests } = req.body;
+    const { eventId, quantity, specialRequests, ticketTypeId, ticketTypeName } = req.body;
     const userId = req.user.id;
 
     // Get event details and check availability
@@ -77,34 +77,69 @@ router.post('/', authenticateToken, validateBooking, async (req, res) => {
       return res.status(400).json({ message: 'Cannot book tickets for past events' });
     }
 
-    // Check ticket availability
-    if (event.available_tickets < quantity) {
-      await client.query('ROLLBACK');
-      return res.status(400).json({ 
-        message: 'Not enough tickets available',
-        available: event.available_tickets,
-        requested: quantity
-      });
+    // If ticket type is specified, validate it and check its availability
+    let ticketTypePrice = event.price;
+    let ticketTypeAvailable = event.available_tickets;
+    
+    if (ticketTypeId) {
+      const ticketTypeResult = await client.query(
+        `SELECT id, name, price, available_tickets, is_active 
+         FROM ticket_types 
+         WHERE id = $1 AND event_id = $2 AND is_active = true`,
+        [ticketTypeId, eventId]
+      );
+
+      if (ticketTypeResult.rows.length === 0) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ message: 'Selected ticket type is not available' });
+      }
+
+      const ticketType = ticketTypeResult.rows[0];
+      ticketTypePrice = ticketType.price;
+      ticketTypeAvailable = ticketType.available_tickets;
+
+      // Check ticket type availability
+      if (ticketTypeAvailable < quantity) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ 
+          message: `Not enough ${ticketType.name} tickets available`,
+          available: ticketTypeAvailable,
+          requested: quantity
+        });
+      }
+    } else {
+      // Check general event ticket availability
+      if (event.available_tickets < quantity) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ 
+          message: 'Not enough tickets available',
+          available: event.available_tickets,
+          requested: quantity
+        });
+      }
     }
 
     // Calculate total amount and handle coupons
     const { paymentMethod, paymentDetails, couponId, discountAmount } = req.body;
-    const originalAmount = parseFloat(event.price) * quantity;
+    const originalAmount = parseFloat(ticketTypePrice) * quantity;
     const finalDiscountAmount = discountAmount || 0;
     const totalAmount = originalAmount - finalDiscountAmount;
     const bookingReference = generateBookingReference();
 
-    // Create booking with payment details
+    // Create booking with payment details including ticket type
     const bookingResult = await client.query(
       `INSERT INTO bookings (
         user_id, event_id, quantity, total_amount, booking_reference, special_requests,
-        payment_method, payment_status, transaction_id, payment_details
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+        payment_method, payment_status, transaction_id, payment_details,
+        ticket_type_id, ticket_type_name
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
       [
         userId, eventId, quantity, totalAmount, bookingReference, specialRequests,
         paymentMethod || 'card', 'completed', 
         paymentDetails?.transactionId || `TXN${Date.now()}`,
-        JSON.stringify(paymentDetails || {})
+        JSON.stringify(paymentDetails || {}),
+        ticketTypeId || null,
+        ticketTypeName || null
       ]
     );
 
@@ -126,11 +161,19 @@ router.post('/', authenticateToken, validateBooking, async (req, res) => {
       }
     }
 
-    // Update available tickets
+    // Update available tickets for both event and ticket type
     await client.query(
       'UPDATE events SET available_tickets = available_tickets - $1 WHERE id = $2',
       [quantity, eventId]
     );
+
+    // If ticket type is used, also update ticket type availability
+    if (ticketTypeId) {
+      await client.query(
+        'UPDATE ticket_types SET available_tickets = available_tickets - $1 WHERE id = $2',
+        [quantity, ticketTypeId]
+      );
+    }
 
     // Create notification for user
     await client.query(

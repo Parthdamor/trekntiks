@@ -66,11 +66,11 @@ class TicketService {
     pdf.circle(180, 20, 25, 'F');
     pdf.circle(200, 45, 15, 'F');
 
-    // EventHub Logo/Brand
+    // TrekNTiks Logo/Brand
     pdf.setTextColor(255, 255, 255);
     pdf.setFontSize(28);
     pdf.setFont('helvetica', 'bold');
-    pdf.text('EventHub', 20, 30);
+    pdf.text('TrekNTiks', 20, 30);
     
     pdf.setFontSize(12);
     pdf.setFont('helvetica', 'normal');
@@ -229,7 +229,7 @@ class TicketService {
     // Footer
     pdf.setTextColor(lightGray[0], lightGray[1], lightGray[2]);
     pdf.setFontSize(7);
-    pdf.text(`Generated on ${new Date().toLocaleString()} | EventHub.com | Support: help@eventhub.com`, 20, 285);
+    pdf.text(`Generated on ${new Date().toLocaleString()} | TrekNTiks.com | Support: trekntiks@gmail.com`, 20, 285);
     
     // Decorative border
     pdf.setDrawColor(primaryColor[0], primaryColor[1], primaryColor[2]);
@@ -249,8 +249,8 @@ class TicketService {
     try {
       const pdf = await this.generateProfessionalTicketPDF(booking, ticketNumber);
       const fileName = ticketNumber 
-        ? `EventHub_Ticket_${booking.bookingReference}_${ticketNumber}.pdf`
-        : `EventHub_Tickets_${booking.bookingReference}_All.pdf`;
+        ? `TrekNTiks_Ticket_${booking.bookingReference}_${ticketNumber}.pdf`
+        : `TrekNTiks_Tickets_${booking.bookingReference}_All.pdf`;
       pdf.save(fileName);
     } catch (error) {
       console.error('Error downloading ticket:', error);
@@ -264,8 +264,8 @@ class TicketService {
       const pdfBlob = pdf.output('blob');
       
       const fileName = ticketNumber 
-        ? `EventHub_Ticket_${booking.bookingReference}_${ticketNumber}.pdf`
-        : `EventHub_Tickets_${booking.bookingReference}_All.pdf`;
+        ? `TrekNTiks_Ticket_${booking.bookingReference}_${ticketNumber}.pdf`
+        : `TrekNTiks_Tickets_${booking.bookingReference}_All.pdf`;
       
       if (navigator.share && navigator.canShare) {
         const file = new File([pdfBlob], fileName, {

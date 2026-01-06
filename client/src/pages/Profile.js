@@ -155,10 +155,10 @@ const Profile = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 particle-bg py-8">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:!bg-[#0a0e1a] particle-bg py-8">
       {/* Floating background elements */}
-      <div className="absolute top-0 left-0 w-64 h-64 bg-gradient-to-br from-primary-400/10 to-secondary-400/10 rounded-full animate-morphing-blob"></div>
-      <div className="absolute bottom-0 right-0 w-48 h-48 bg-gradient-to-br from-secondary-400/10 to-primary-400/10 rounded-full animate-floating-elements"></div>
+      <div className="absolute top-0 left-0 w-64 h-64 bg-gradient-to-br from-primary-400/10 to-secondary-400/10 dark:from-primary-600/20 dark:to-secondary-600/20 rounded-full animate-morphing-blob"></div>
+      <div className="absolute bottom-0 right-0 w-48 h-48 bg-gradient-to-br from-secondary-400/10 to-primary-400/10 dark:from-secondary-600/20 dark:to-primary-600/20 rounded-full animate-floating-elements"></div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header */}
@@ -166,15 +166,15 @@ const Profile = () => {
           <h1 className="text-4xl md:text-5xl font-bold text-gradient-animated mb-4">
             👤 My Profile
           </h1>
-          <p className="text-lg text-gray-600 animate-fade-in" style={{ animationDelay: '0.3s' }}>
+          <p className="text-lg text-gray-600 dark:text-gray-300 animate-fade-in" style={{ animationDelay: '0.3s' }}>
             Manage your account and preferences
           </p>
         </div>
 
         {/* Profile Header Card */}
-        <div className="glass-card rounded-3xl shadow-2xl p-8 mb-8 animate-scale-in-center hover-glow relative overflow-hidden">
+        <div className="glass-card dark:!bg-[#1a1f2e] rounded-3xl shadow-2xl p-8 mb-8 animate-scale-in-center hover-glow relative overflow-hidden">
           {/* Animated background */}
-          <div className="absolute inset-0 bg-gradient-to-r from-primary-50/30 via-white/30 to-secondary-50/30 animate-gradient-shift opacity-50"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-primary-50/30 via-white/30 to-secondary-50/30 dark:from-primary-900/20 dark:via-[#1a1f2e]/30 dark:to-secondary-900/20 animate-gradient-shift opacity-50"></div>
 
           <div className="relative z-10">
             <div className="flex flex-col md:flex-row items-center md:items-start space-y-6 md:space-y-0 md:space-x-8">
@@ -225,11 +225,11 @@ const Profile = () => {
                   </div>
                 </div>
 
-                <p className="text-gray-600 mb-4 animate-fade-in">
+                <p className="text-gray-600 dark:text-gray-300 mb-4 animate-fade-in">
                   {profileData.bio || 'Event enthusiast and booking expert'}
                 </p>
 
-                <div className="flex flex-wrap justify-center md:justify-start gap-4 text-sm text-gray-600">
+                <div className="flex flex-wrap justify-center md:justify-start gap-4 text-sm text-gray-600 dark:text-gray-300">
                   <div className="flex items-center space-x-1 animate-fade-in" style={{ animationDelay: '0.1s' }}>
                     <Mail className="h-4 w-4 animate-pulse" />
                     <span>{user?.email}</span>
@@ -295,12 +295,12 @@ const Profile = () => {
           ].map((stat, index) => (
             <div
               key={stat.label}
-              className={`glass-card rounded-2xl p-6 hover-lift animate-scale-in-center animate-stagger-${index + 1}`}
+              className={`glass-card dark:!bg-[#1a1f2e] rounded-2xl p-6 hover-lift animate-scale-in-center animate-stagger-${index + 1}`}
               style={{ animationDelay: stat.delay }}
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">{stat.label}</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mb-1">{stat.label}</p>
                   <p className="text-2xl font-bold text-gradient-primary">{stat.value}</p>
                 </div>
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${stat.color} flex items-center justify-center animate-float`}>
@@ -312,16 +312,16 @@ const Profile = () => {
         </div>
 
         {/* Tabs */}
-        <div className="glass-card rounded-2xl shadow-xl mb-8 animate-slide-in-elliptic-top-fwd">
-          <div className="border-b border-gray-200/50">
+        <div className="glass-card dark:!bg-[#1a1f2e] rounded-2xl shadow-xl mb-8 animate-slide-in-elliptic-top-fwd">
+          <div className="border-b border-gray-200/50 dark:border-gray-700/50">
             <nav className="flex space-x-8 px-6">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={`py-4 px-2 border-b-2 font-medium text-sm transition-all duration-300 hover:scale-105 ${activeTab === tab.id
-                      ? 'border-primary-500 text-primary-600 animate-text-glow'
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
+                      ? 'border-primary-500 text-primary-600 dark:text-primary-400 animate-text-glow'
+                      : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
                     }`}
                 >
                   <tab.icon className="h-4 w-4 inline mr-2 animate-pulse" />
@@ -342,7 +342,7 @@ const Profile = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* First Name */}
                   <div className="animate-fade-in" style={{ animationDelay: '0.1s' }}>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       First Name
                     </label>
                     {isEditing ? (
@@ -353,7 +353,7 @@ const Profile = () => {
                         className="input w-full hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
-                      <p className="text-gray-900 py-2 px-3 bg-gray-50 rounded-lg">
+                      <p className="text-gray-900 dark:text-gray-100 py-2 px-3 bg-gray-50 dark:!bg-[#2d3548] rounded-lg">
                         {profileData.firstName}
                       </p>
                     )}
@@ -361,7 +361,7 @@ const Profile = () => {
 
                   {/* Last Name */}
                   <div className="animate-fade-in" style={{ animationDelay: '0.2s' }}>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Last Name
                     </label>
                     {isEditing ? (
@@ -372,7 +372,7 @@ const Profile = () => {
                         className="input w-full hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
-                      <p className="text-gray-900 py-2 px-3 bg-gray-50 rounded-lg">
+                      <p className="text-gray-900 dark:text-gray-100 py-2 px-3 bg-gray-50 dark:!bg-[#2d3548] rounded-lg">
                         {profileData.lastName}
                       </p>
                     )}
@@ -380,18 +380,18 @@ const Profile = () => {
 
                   {/* Email */}
                   <div className="animate-fade-in" style={{ animationDelay: '0.3s' }}>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Email Address
                     </label>
-                    <p className="text-gray-900 py-2 px-3 bg-gray-50 rounded-lg flex items-center">
-                      <Mail className="h-4 w-4 mr-2 text-gray-400 animate-pulse" />
+                    <p className="text-gray-900 dark:text-gray-100 py-2 px-3 bg-gray-50 dark:!bg-[#2d3548] rounded-lg flex items-center">
+                      <Mail className="h-4 w-4 mr-2 text-gray-400 dark:text-gray-500 animate-pulse" />
                       {profileData.email}
                     </p>
                   </div>
 
                   {/* Phone */}
                   <div className="animate-fade-in" style={{ animationDelay: '0.4s' }}>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Phone Number
                     </label>
                     {isEditing ? (
@@ -403,8 +403,8 @@ const Profile = () => {
                         placeholder="Enter phone number"
                       />
                     ) : (
-                      <p className="text-gray-900 py-2 px-3 bg-gray-50 rounded-lg flex items-center">
-                        <Phone className="h-4 w-4 mr-2 text-gray-400 animate-pulse" />
+                      <p className="text-gray-900 dark:text-gray-100 py-2 px-3 bg-gray-50 dark:!bg-[#2d3548] rounded-lg flex items-center">
+                        <Phone className="h-4 w-4 mr-2 text-gray-400 dark:text-gray-500 animate-pulse" />
                         {profileData.phone || 'Not provided'}
                       </p>
                     )}
@@ -412,7 +412,7 @@ const Profile = () => {
 
                   {/* Date of Birth */}
                   <div className="animate-fade-in" style={{ animationDelay: '0.5s' }}>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Date of Birth
                     </label>
                     {isEditing ? (
@@ -423,8 +423,8 @@ const Profile = () => {
                         className="input w-full hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
-                      <p className="text-gray-900 py-2 px-3 bg-gray-50 rounded-lg flex items-center">
-                        <Calendar className="h-4 w-4 mr-2 text-gray-400 animate-bounce" />
+                      <p className="text-gray-900 dark:text-gray-100 py-2 px-3 bg-gray-50 dark:!bg-[#2d3548] rounded-lg flex items-center">
+                        <Calendar className="h-4 w-4 mr-2 text-gray-400 dark:text-gray-500 animate-bounce" />
                         {profileData.dateOfBirth ? format(new Date(profileData.dateOfBirth), 'MMM dd, yyyy') : 'Not provided'}
                       </p>
                     )}
@@ -432,7 +432,7 @@ const Profile = () => {
 
                   {/* Address */}
                   <div className="animate-fade-in" style={{ animationDelay: '0.6s' }}>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Address
                     </label>
                     {isEditing ? (
@@ -444,8 +444,8 @@ const Profile = () => {
                         placeholder="Enter your address"
                       />
                     ) : (
-                      <p className="text-gray-900 py-2 px-3 bg-gray-50 rounded-lg flex items-center">
-                        <MapPin className="h-4 w-4 mr-2 text-gray-400 animate-bounce" />
+                      <p className="text-gray-900 dark:text-gray-100 py-2 px-3 bg-gray-50 dark:!bg-[#2d3548] rounded-lg flex items-center">
+                        <MapPin className="h-4 w-4 mr-2 text-gray-400 dark:text-gray-500 animate-bounce" />
                         {profileData.address || 'Not provided'}
                       </p>
                     )}
@@ -454,7 +454,7 @@ const Profile = () => {
 
                 {/* Bio */}
                 <div className="animate-fade-in" style={{ animationDelay: '0.7s' }}>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Bio
                   </label>
                   {isEditing ? (
@@ -466,7 +466,7 @@ const Profile = () => {
                       placeholder="Tell us about yourself..."
                     />
                   ) : (
-                    <p className="text-gray-900 py-3 px-3 bg-gray-50 rounded-lg min-h-[100px]">
+                    <p className="text-gray-900 dark:text-gray-100 py-3 px-3 bg-gray-50 dark:!bg-[#2d3548] rounded-lg min-h-[100px]">
                       {profileData.bio || 'No bio provided'}
                     </p>
                   )}
@@ -490,15 +490,15 @@ const Profile = () => {
                         {bookings.slice(0, 5).map((booking, index) => (
                           <div
                             key={booking.id}
-                            className={`glass-card p-4 rounded-xl hover-lift animate-scale-in-center animate-stagger-${Math.min(index + 1, 5)}`}
+                            className={`glass-card dark:!bg-[#1a1f2e] p-4 rounded-xl hover-lift animate-scale-in-center animate-stagger-${Math.min(index + 1, 5)}`}
                             style={{ animationDelay: `${index * 0.1}s` }}
                           >
                             <div className="flex items-center justify-between">
                               <div>
-                                <h4 className="font-medium text-gray-900 animate-text-glow">
+                                <h4 className="font-medium text-gray-900 dark:text-gray-100 animate-text-glow">
                                   {booking.event?.title}
                                 </h4>
-                                <p className="text-sm text-gray-600 flex items-center">
+                                <p className="text-sm text-gray-600 dark:text-gray-300 flex items-center">
                                   <Calendar className="h-3 w-3 mr-1 animate-pulse" />
                                   {format(new Date(booking.event?.eventDate), 'MMM dd, yyyy')}
                                 </p>
@@ -519,7 +519,7 @@ const Profile = () => {
                         ))}
                       </div>
                     ) : (
-                      <p className="text-gray-500 text-center py-8">No bookings yet</p>
+                      <p className="text-gray-500 dark:text-gray-400 text-center py-8">No bookings yet</p>
                     )}
                   </div>
 
@@ -535,15 +535,15 @@ const Profile = () => {
                         {wishlist.map((event, index) => (
                           <div
                             key={event.id}
-                            className={`glass-card p-4 rounded-xl hover-lift animate-scale-in-center animate-stagger-${Math.min(index + 1, 5)}`}
+                            className={`glass-card dark:!bg-[#1a1f2e] p-4 rounded-xl hover-lift animate-scale-in-center animate-stagger-${Math.min(index + 1, 5)}`}
                             style={{ animationDelay: `${index * 0.1}s` }}
                           >
                             <div className="flex items-center justify-between">
                               <div>
-                                <h4 className="font-medium text-gray-900 animate-text-glow">
+                                <h4 className="font-medium text-gray-900 dark:text-gray-100 animate-text-glow">
                                   {event.title}
                                 </h4>
-                                <p className="text-sm text-gray-600 flex items-center">
+                                <p className="text-sm text-gray-600 dark:text-gray-300 flex items-center">
                                   <MapPin className="h-3 w-3 mr-1 animate-bounce" />
                                   {event.venue?.city}
                                 </p>
@@ -562,7 +562,7 @@ const Profile = () => {
                         ))}
                       </div>
                     ) : (
-                      <p className="text-gray-500 text-center py-8">No wishlist items</p>
+                      <p className="text-gray-500 dark:text-gray-400 text-center py-8">No wishlist items</p>
                     )}
                   </div>
                 </div>
@@ -578,8 +578,8 @@ const Profile = () => {
 
                 <div className="space-y-4">
                   {/* Notification Settings */}
-                  <div className="glass-card p-6 rounded-xl animate-slide-up">
-                    <h4 className="font-medium text-gray-900 mb-4 flex items-center">
+                  <div className="glass-card dark:!bg-[#1a1f2e] p-6 rounded-xl animate-slide-up">
+                    <h4 className="font-medium text-gray-900 dark:text-gray-100 mb-4 flex items-center">
                       <Bell className="h-5 w-5 mr-2 animate-pulse" />
                       Notification Preferences
                     </h4>
@@ -596,15 +596,15 @@ const Profile = () => {
                             className="rounded border-gray-300 text-primary-600 focus:ring-primary-500 hover:scale-110 transition-transform duration-300"
                             defaultChecked={index < 2}
                           />
-                          <span className="ml-3 text-sm text-gray-700">{setting.label}</span>
+                          <span className="ml-3 text-sm text-gray-700 dark:text-gray-300">{setting.label}</span>
                         </label>
                       ))}
                     </div>
                   </div>
 
                   {/* Privacy Settings */}
-                  <div className="glass-card p-6 rounded-xl animate-slide-up" style={{ animationDelay: '0.2s' }}>
-                    <h4 className="font-medium text-gray-900 mb-4 flex items-center">
+                  <div className="glass-card dark:!bg-[#1a1f2e] p-6 rounded-xl animate-slide-up" style={{ animationDelay: '0.2s' }}>
+                    <h4 className="font-medium text-gray-900 dark:text-gray-100 mb-4 flex items-center">
                       <Lock className="h-5 w-5 mr-2 animate-pulse" />
                       Privacy Settings
                     </h4>
@@ -620,15 +620,15 @@ const Profile = () => {
                             className="rounded border-gray-300 text-primary-600 focus:ring-primary-500 hover:scale-110 transition-transform duration-300"
                             defaultChecked={index === 2}
                           />
-                          <span className="ml-3 text-sm text-gray-700">{setting.label}</span>
+                          <span className="ml-3 text-sm text-gray-700 dark:text-gray-300">{setting.label}</span>
                         </label>
                       ))}
                     </div>
                   </div>
 
                   {/* Danger Zone */}
-                  <div className="glass-card p-6 rounded-xl border-red-200 animate-slide-up" style={{ animationDelay: '0.4s' }}>
-                    <h4 className="font-medium text-red-900 mb-4 flex items-center">
+                  <div className="glass-card dark:!bg-[#1a1f2e] p-6 rounded-xl border-red-200 dark:border-red-900 animate-slide-up" style={{ animationDelay: '0.4s' }}>
+                    <h4 className="font-medium text-red-900 dark:text-red-400 mb-4 flex items-center">
                       <Trash2 className="h-5 w-5 mr-2 animate-pulse" />
                       Danger Zone
                     </h4>
@@ -636,7 +636,7 @@ const Profile = () => {
                       <button className="btn bg-red-600 text-white hover:bg-red-700 hover:scale-105 transition-all duration-300">
                         Delete Account
                       </button>
-                      <p className="text-sm text-red-600">
+                      <p className="text-sm text-red-600 dark:text-red-400">
                         This action cannot be undone. All your data will be permanently deleted.
                       </p>
                     </div>

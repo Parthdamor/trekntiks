@@ -17,6 +17,7 @@ const reviewRoutes = require('./routes/reviews');
 const couponRoutes = require('./routes/coupons');
 const socialRoutes = require('./routes/social');
 const venueRoutes = require('./routes/venues');
+const ticketTypesRoutes = require('./routes/ticketTypes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -63,6 +64,7 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/coupons', couponRoutes);
 app.use('/api/social', socialRoutes);
 app.use('/api/venues', venueRoutes);
+app.use('/api', ticketTypesRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

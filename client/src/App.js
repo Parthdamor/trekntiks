@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import { CurrencyProvider } from './contexts/CurrencyContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import Layout from './components/Layout/Layout';
 import AdminLayout from './components/Admin/AdminLayout';
 import OrganizerLayout from './components/Organizer/OrganizerLayout';
@@ -81,9 +82,10 @@ function App() {
   }
 
   return (
-    <CurrencyProvider>
-      <div className="App">
-        <Routes>
+    <ThemeProvider>
+      <CurrencyProvider>
+        <div className="App min-h-screen bg-gray-50 dark:bg-[#0f1419] transition-colors duration-300">
+          <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
@@ -168,8 +170,9 @@ function App() {
           </div>
         } />
       </Routes>
-      </div>
-    </CurrencyProvider>
+        </div>
+      </CurrencyProvider>
+    </ThemeProvider>
   );
 }
 

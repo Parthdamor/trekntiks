@@ -176,4 +176,12 @@ export const socialAPI = {
   shareEvent: (eventId, platform) => api.post(`/social/share/${eventId}`, { platform }),
 };
 
+// Ticket Types API
+export const ticketTypesAPI = {
+  getTicketTypes: (eventId) => api.get(`/events/${eventId}/ticket-types`),
+  createTicketType: (eventId, data) => api.post(`/events/${eventId}/ticket-types`, data),
+  updateTicketType: (id, data) => api.put(`/ticket-types/${id}`, data),
+  deleteTicketType: (id) => api.delete(`/ticket-types/${id}`),
+};
+
 export default api;

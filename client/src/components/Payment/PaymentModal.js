@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-const PaymentModal = ({ isOpen, onClose, event, quantity, onSuccess }) => {
+const PaymentModal = ({ isOpen, onClose, event, quantity, selectedTicketType, onSuccess }) => {
   const [paymentMethod, setPaymentMethod] = useState('card');
   const [paymentData, setPaymentData] = useState({
     cardNumber: '',
@@ -28,7 +28,9 @@ const PaymentModal = ({ isOpen, onClose, event, quantity, onSuccess }) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [appliedCoupon, setAppliedCoupon] = useState(null);
 
-  const totalAmount = parseFloat(event.price) * quantity;
+  // Use ticket type price if available, otherwise use event price
+  const ticketPrice = selectedTicketType?.price || event.price;
+  const totalAmount = parseFloat(ticketPrice) * quantity;
   const discountAmount = appliedCoupon?.discountAmount || 0;
   const subtotalAfterDiscount = totalAmount - discountAmount;
   const processingFee = subtotalAfterDiscount * 0.02; // 2% processing fee
@@ -127,6 +129,9 @@ const PaymentModal = ({ isOpen, onClose, event, quantity, onSuccess }) => {
         paymentMethod: paymentMethod,
         couponId: appliedCoupon?.coupon?.id,
         discountAmount: discountAmount,
+        // Include ticket type information
+        ticketTypeId: selectedTicketType?.id || null,
+        ticketTypeName: selectedTicketType?.name || null,
         paymentDetails: {
           transactionId: paymentResult.transactionId,
           paymentMethod: paymentMethod,
@@ -134,6 +139,8 @@ const PaymentModal = ({ isOpen, onClose, event, quantity, onSuccess }) => {
           originalAmount: totalAmount,
           discountAmount: discountAmount,
           processingFee: processingFee,
+          ticketType: selectedTicketType?.name || 'Standard',
+          ticketPrice: ticketPrice,
           ...(appliedCoupon && {
             couponCode: appliedCoupon.coupon.code,
             couponDiscount: discountAmount
@@ -179,9 +186,16 @@ const PaymentModal = ({ isOpen, onClose, event, quantity, onSuccess }) => {
           <h4 className="font-medium text-gray-900 mb-3">Order Summary</h4>
           <div className="space-y-2">
             <div className="flex justify-between">
-              <span className="text-gray-600">{event.title}</span>
+              <span className="text-gray-600">
+                {event.title}
+                {selectedTicketType && (
+                  <span className="text-sm text-primary-600 ml-2">
+                    ({selectedTicketType.name})
+                  </span>
+                )}
+              </span>
               <span className="font-medium">
-                <Price amount={event.price} /> × {quantity}
+                <Price amount={ticketPrice} /> × {quantity}
               </span>
             </div>
             <div className="flex justify-between">

@@ -4,14 +4,12 @@ import { useQuery } from 'react-query';
 import { Search, Calendar, MapPin, Star, ArrowRight, Music, Gamepad2, Laugh, Theater } from 'lucide-react';
 import { eventsAPI, categoriesAPI } from '../services/api';
 import LoadingSpinner from '../components/UI/LoadingSpinner';
-import NearbyEventsMap from '../components/Maps/NearbyEventsMap';
 import Price from '../components/Currency/Price';
 import { format } from 'date-fns';
 
 const Home = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
-  const [userLocation, setUserLocation] = useState(null);
 
   // Fetch featured events
   const { data: eventsData, isLoading: eventsLoading } = useQuery(
@@ -50,146 +48,127 @@ const Home = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-[#0a0e1a] transition-colors duration-300">
       {/* Hero Section - EventFlow Style - Dark Theme */}
-      <section className="relative bg-gradient-to-br from-gray-900 via-slate-900 to-gray-950 text-white overflow-hidden">
+      <section className="relative bg-gradient-to-br from-gray-900 via-slate-900 to-gray-950 dark:from-black dark:via-gray-900 dark:to-black text-white overflow-hidden min-h-[600px] flex items-center justify-center">
+        {/* Background Image with Overlay - Dark theme only */}
+        <div className="absolute inset-0 dark:block hidden">
+          <img
+            src="/hero-image.png"
+            alt="Event Background"
+            className="w-full h-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-purple-900/40 to-black/80"></div>
+        </div>
+
+        {/* Light theme gradient background */}
+        <div className="absolute inset-0 dark:hidden bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50"></div>
+
         {/* Enhanced Animated Background Elements - Purple/Violet Theme */}
-        <div className="absolute inset-0 opacity-30">
+        <div className="absolute inset-0 opacity-20 dark:opacity-20">
           <div className="absolute top-10 left-10 w-64 md:w-96 h-64 md:h-96 bg-purple-500 rounded-full mix-blend-screen filter blur-3xl opacity-40 animate-floating-elements"></div>
           <div className="absolute top-20 right-10 md:right-20 w-56 md:w-80 h-56 md:h-80 bg-violet-400 rounded-full mix-blend-screen filter blur-3xl opacity-30 animate-float" style={{ animationDelay: '2s' }}></div>
           <div className="absolute bottom-20 left-1/3 w-48 md:w-72 h-48 md:h-72 bg-fuchsia-500 rounded-full mix-blend-screen filter blur-3xl opacity-25 animate-particle-float" style={{ animationDelay: '4s' }}></div>
-          <div className="absolute top-40 right-1/4 w-40 md:w-64 h-40 md:h-64 bg-purple-600 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-morphing-blob"></div>
         </div>
 
-        {/* Gradient Overlay for depth */}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-900/40 to-gray-950/80"></div>
+        {/* Content */}
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center z-10">
+          {/* Small badge */}
+          <div className="inline-flex items-center px-4 py-2 rounded-full bg-purple-500/20 dark:bg-purple-500/20 backdrop-blur-sm border border-purple-400/30 dark:border-purple-400/30 mb-6 animate-fade-in">
+            <span className="text-sm text-purple-700 dark:text-purple-200">🎉 Discover 18,000+ Events Near You</span>
+          </div>
 
-        {/* Mobile-optimized padding and spacing */}
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-            {/* Left Content */}
-            <div className="text-left lg:pr-8">
-              {/* Main Heading with EventFlow gradient */}
-              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold mb-4 sm:mb-6 animate-fade-in leading-tight">
-                <span className="inline-block text-white">Experience Life</span>
-                <br />
-                <span className="inline-block bg-gradient-to-r from-yellow-400 via-orange-400 to-cyan-400 bg-clip-text text-transparent animate-gradient-shift" style={{ backgroundSize: '200% 200%' }}>
-                  From Dawn to Dusk
-                </span>
-              </h1>
+          {/* Main Heading */}
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold mb-5 animate-bounce-in-top leading-tight tracking-tight">
+            <span className="inline text-gray-900 dark:text-white">Unforgettable </span>
+            <span className="inline bg-gradient-to-r from-purple-600 via-pink-600 to-purple-600 dark:from-purple-400 dark:via-pink-400 dark:to-purple-400 bg-clip-text text-transparent animate-gradient-shift" style={{ backgroundSize: '200% 200%' }}>
+              Experiences
+            </span>
+            <br />
+            <span className="inline text-gray-900 dark:text-white">Await You</span>
+          </h1>
 
-              {/* Mobile-optimized subtitle */}
-              <p className="text-base sm:text-lg md:text-xl mb-8 sm:mb-10 text-gray-300 max-w-2xl animate-slide-up leading-relaxed">
-                Book unforgettable events throughout your day. Tech conferences in the afternoon, sports in the evening, and concerts at night.
-              </p>
+          {/* Subtitle */}
+          <p className="text-base sm:text-lg mb-8 text-gray-700 dark:text-gray-300 max-w-3xl mx-auto animate-fade-in leading-relaxed" style={{ animationDelay: '0.3s' }}>
+            From electrifying concerts to intimate cultural gatherings. Book tickets to the world's best events in seconds.
+          </p>
 
-              {/* Action Buttons - EventFlow Style */}
-              <div className="flex flex-col sm:flex-row gap-4 mb-10 animate-scale-in-center">
-                <button
-                  onClick={() => navigate('/events')}
-                  className="relative bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white px-8 py-4 rounded-xl font-semibold transition-all duration-300 focus:outline-none group overflow-hidden shadow-lg hover:shadow-xl transform hover:scale-105"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
-                  <span className="flex items-center justify-center space-x-2 relative z-10">
-                    <span>Explore Events</span>
-                    <ArrowRight className="h-5 w-5" />
-                  </span>
-                </button>
-                <button
-                  onClick={() => navigate('/events')}
-                  className="relative bg-transparent border-2 border-white/30 hover:border-white/60 text-white px-8 py-4 rounded-xl font-semibold transition-all duration-300 focus:outline-none hover:bg-white/10 backdrop-blur-sm"
-                >
-                  Watch Demo
-                </button>
-              </div>
-
-              {/* Stats */}
-              <div className="flex flex-wrap gap-6 sm:gap-8 text-left">
-                <div>
-                  <div className="text-3xl sm:text-4xl font-bold text-white">50K+</div>
-                  <div className="text-sm text-gray-400">Events</div>
-                </div>
-                <div>
-                  <div className="text-3xl sm:text-4xl font-bold text-white">2M+</div>
-                  <div className="text-sm text-gray-400">Users</div>
-                </div>
-                <div>
-                  <div className="text-3xl sm:text-4xl font-bold text-white">98%</div>
-                  <div className="text-sm text-gray-400">Happy</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Content - Hero Illustration */}
-            <div className="relative lg:block animate-float">
-              <div className="relative">
-                {/* Featured Event Card Overlay */}
-                <div className="absolute bottom-8 left-8 right-8 bg-gradient-to-br from-purple-600/90 to-violet-700/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/10 animate-slide-up z-10">
-                  <div className="flex items-center gap-3 mb-3">
-                    <Music className="h-6 w-6 text-white" />
-                    <h3 className="text-xl font-bold text-white">Live Concert</h3>
-                  </div>
-                  <p className="text-white/90 text-sm">9:00 PM · Music Stadium</p>
-                </div>
-
-                {/* Hero Illustration */}
-                <img
-                  src="https://as1.ftcdn.net/v2/jpg/01/23/23/28/1000_F_123232863_FycP6xrnJWDwEXvtlEZPOvxXzTnYWqOc.jpg"
-                  alt="Live Concert Experience"
-                  className="w-full h-auto rounded-3xl shadow-2xl"
+          {/* Search Bar - Inline */}
+          <form onSubmit={handleSearch} className="max-w-5xl mx-auto mb-8 animate-scale-in-center" style={{ animationDelay: '0.5s' }}>
+            <div className="flex flex-col sm:flex-row gap-3 items-stretch">
+              {/* Search Input */}
+              <div className="relative flex-1">
+                <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-400 h-5 w-5" />
+                <input
+                  type="text"
+                  placeholder="Search events, artists, venues..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-14 pr-6 py-4 text-base text-gray-900 dark:text-white bg-white dark:bg-black/30 backdrop-blur-xl rounded-2xl focus:outline-none placeholder-gray-400 dark:placeholder-gray-400 border border-gray-300 dark:border-white/20 focus:border-purple-400 dark:focus:border-purple-400/50 transition-all hover:bg-gray-50 dark:hover:bg-black/40 shadow-lg dark:shadow-none"
                 />
               </div>
+
+              {/* All Cities Button */}
+              <button
+                type="button"
+                className="flex items-center justify-center gap-2 px-6 py-4 text-gray-900 dark:text-white bg-white dark:bg-black/30 backdrop-blur-xl rounded-2xl border border-gray-300 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-black/40 transition-all whitespace-nowrap shadow-lg dark:shadow-none"
+              >
+                <MapPin className="h-4 w-4" />
+                <span className="text-sm font-medium">All Cities</span>
+              </button>
+
+              {/* Any Date Button */}
+              <button
+                type="button"
+                className="flex items-center justify-center gap-2 px-6 py-4 text-gray-900 dark:text-white bg-white dark:bg-black/30 backdrop-blur-xl rounded-2xl border border-gray-300 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-black/40 transition-all whitespace-nowrap shadow-lg dark:shadow-none"
+              >
+                <Calendar className="h-4 w-4" />
+                <span className="text-sm font-medium">Any Date</span>
+              </button>
+
+              {/* Search Button */}
+              <button
+                type="submit"
+                className="flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-2xl font-semibold transition-all shadow-lg hover:shadow-xl hover:scale-105 whitespace-nowrap"
+              >
+                <Search className="h-4 w-4" />
+                <span className="text-sm">Search</span>
+              </button>
             </div>
+          </form>
+
+          {/* Quick Links */}
+          <div className="flex flex-wrap justify-center gap-4 animate-fade-in" style={{ animationDelay: '0.7s' }}>
+            <button className="px-6 py-2 rounded-full bg-white dark:bg-white/10 backdrop-blur-sm border border-gray-300 dark:border-white/20 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-white/20 transition-all shadow-md dark:shadow-none">
+              Trending
+            </button>
+            <button className="px-6 py-2 rounded-full bg-white dark:bg-white/10 backdrop-blur-sm border border-gray-300 dark:border-white/20 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-white/20 transition-all shadow-md dark:shadow-none">
+              This Weekend
+            </button>
+            <button className="px-6 py-2 rounded-full bg-white dark:bg-white/10 backdrop-blur-sm border border-gray-300 dark:border-white/20 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-white/20 transition-all shadow-md dark:shadow-none">
+              Near Me
+            </button>
+            <button className="px-6 py-2 rounded-full bg-white dark:bg-white/10 backdrop-blur-sm border border-gray-300 dark:border-white/20 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-white/20 transition-all shadow-md dark:shadow-none">
+              Under ₹500
+            </button>
           </div>
         </div>
       </section>
 
-      {/* Search Section */}
-      <section className="relative bg-gray-50 py-8 -mt-8">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <form onSubmit={handleSearch} className="animate-scale-in-center">
-            <div className="relative group">
-              <div className="absolute -inset-1 bg-gradient-to-r from-purple-400 via-violet-400 to-fuchsia-400 rounded-2xl blur-lg opacity-20 group-hover:opacity-30 transition-opacity duration-500"></div>
-
-              <div className="relative flex flex-col sm:flex-row gap-0 bg-white rounded-2xl shadow-xl overflow-hidden transform active:scale-[0.98] sm:hover:scale-[1.02] transition-all duration-300">
-                <div className="relative flex-1">
-                  <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5 group-hover:text-purple-500 transition-colors duration-300" />
-                  <input
-                    type="text"
-                    placeholder="Search Movies, Events, Plays, Sports..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-14 pr-6 py-5 text-base text-gray-900 bg-transparent focus:outline-none placeholder-gray-400"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="relative bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white px-10 py-5 font-semibold transition-all duration-300 focus:outline-none group overflow-hidden"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
-                  <span className="flex items-center justify-center space-x-2 relative z-10">
-                    <Search className="h-5 w-5" />
-                    <span>Search</span>
-                  </span>
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
-      </section>
+      {/* Remove old search section - it's now integrated in hero */}
 
       {/* Categories Section - Mobile Optimized */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-white relative">
+      <section className="py-12 sm:py-16 lg:py-20 bg-white dark:bg-gray-800 relative transition-colors duration-300">
         {/* Subtle background pattern */}
-        <div className="absolute inset-0 opacity-5" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgb(37 99 235) 1px, transparent 0)', backgroundSize: '40px 40px' }}></div>
+        <div className="absolute inset-0 opacity-5 dark:opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgb(37 99 235) 1px, transparent 0)', backgroundSize: '40px 40px' }}></div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Mobile-optimized heading */}
           <div className="text-center mb-10 sm:mb-12 lg:mb-16 animate-fade-in">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-3 sm:mb-4 bg-gradient-to-r from-primary-600 to-primary-800 bg-clip-text text-transparent">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-gray-100 mb-3 sm:mb-4 bg-gradient-to-r from-primary-600 to-primary-800 dark:from-primary-400 dark:to-primary-600 bg-clip-text text-transparent">
               Event Categories
             </h2>
-            <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-2xl mx-auto font-light px-4 sm:px-0">
+            <p className="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto font-light px-4 sm:px-0">
               Explore different types of events
             </p>
           </div>
@@ -207,7 +186,7 @@ const Home = () => {
                   <div
                     key={category.id}
                     onClick={() => handleCategoryClick(category.name)}
-                    className="group relative bg-white rounded-2xl sm:rounded-3xl shadow-md hover:shadow-xl sm:hover:shadow-2xl transition-all duration-500 cursor-pointer border border-gray-100 hover:border-primary-300 overflow-hidden transform active:scale-95 sm:hover:-translate-y-3 animate-scale-in-center"
+                    className="group relative bg-white dark:bg-gray-800 rounded-2xl sm:rounded-3xl shadow-md hover:shadow-xl sm:hover:shadow-2xl transition-all duration-500 cursor-pointer border border-gray-100 dark:border-gray-700 hover:border-primary-300 dark:hover:border-primary-600 overflow-hidden transform active:scale-95 sm:hover:-translate-y-3 animate-scale-in-center"
                     style={{ animationDelay: `${idx * 0.1}s` }}
                   >
                     {/* Animated gradient background */}
@@ -234,12 +213,12 @@ const Home = () => {
                       </div>
 
                       {/* Mobile-friendly text sizes */}
-                      <h3 className="text-sm sm:text-base md:text-xl font-bold text-gray-900 mb-2 sm:mb-3 group-hover:text-primary-600 transition-colors duration-300 leading-tight">
+                      <h3 className="text-sm sm:text-base md:text-xl font-bold text-gray-900 dark:text-gray-100 mb-2 sm:mb-3 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-300 leading-tight">
                         {category.name}
                       </h3>
 
                       {/* Hide description on mobile, show on tablet+ */}
-                      <p className="hidden sm:block text-gray-500 mb-4 md:mb-6 text-xs md:text-sm leading-relaxed h-8 md:h-10 group-hover:text-gray-700 transition-colors duration-300">
+                      <p className="hidden sm:block text-gray-500 dark:text-gray-400 mb-4 md:mb-6 text-xs md:text-sm leading-relaxed h-8 md:h-10 group-hover:text-gray-700 dark:group-hover:text-gray-300 transition-colors duration-300">
                         {category.description}
                       </p>
 
@@ -264,43 +243,22 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Nearby Events Section - Mobile Optimized */}
-      <section className="py-12 sm:py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-8 sm:mb-10 md:mb-12">
-            <h2 className="text-3xl sm:text-4xl md:text-4xl font-bold text-gray-900 mb-3 sm:mb-4">
-              🗺️ Events Near You
-            </h2>
-            <p className="text-base sm:text-lg md:text-xl text-gray-600 px-4 sm:px-0">
-              Discover exciting events happening in your area
-            </p>
-          </div>
-
-          <div className="max-w-4xl mx-auto">
-            <NearbyEventsMap
-              userLocation={userLocation}
-              radius={25}
-            />
-          </div>
-        </div>
-      </section>
-
       {/* Featured Events Section - Mobile Optimized */}
-      <section className="py-12 sm:py-16 bg-gray-50">
+      <section className="py-12 sm:py-16 bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Mobile-friendly header */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 sm:mb-10 md:mb-12 gap-4">
             <div>
-              <h2 className="text-3xl sm:text-4xl md:text-4xl font-bold text-gray-900 mb-2 sm:mb-4">
+              <h2 className="text-3xl sm:text-4xl md:text-4xl font-bold text-gray-900 dark:text-gray-100 mb-2 sm:mb-4">
                 Featured Events
               </h2>
-              <p className="text-base sm:text-lg md:text-xl text-gray-600">
+              <p className="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400">
                 Don't miss these amazing upcoming events
               </p>
             </div>
             <Link
               to="/events"
-              className="hidden sm:flex items-center text-primary-600 hover:text-primary-700 font-semibold transition-colors whitespace-nowrap"
+              className="hidden sm:flex items-center text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-semibold transition-colors whitespace-nowrap"
             >
               View All Events
               <ArrowRight className="h-5 w-5 ml-2" />
@@ -321,7 +279,7 @@ const Home = () => {
                   <Link
                     key={event.id}
                     to={`/events/${event.id}`}
-                    className={`group glass-card rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden border border-white/20 hover:border-primary-200 hover-lift animate-scale-in-center animate-stagger-${Math.min(index % 5 + 1, 5)} ${isEventCompleted ? 'opacity-60 grayscale hover:grayscale-0' : ''}`}
+                    className={`group glass-card rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden border border-white/20 dark:border-gray-700/50 hover:border-primary-200 dark:hover:border-primary-700 hover-lift animate-scale-in-center animate-stagger-${Math.min(index % 5 + 1, 5)} ${isEventCompleted ? 'opacity-60 grayscale hover:grayscale-0' : ''}`}
                     style={{ animationDelay: `${index * 0.15}s` }}
                   >
                     <div className="aspect-w-16 aspect-h-9 bg-gradient-to-br from-primary-400 to-primary-600 relative overflow-hidden">
@@ -342,7 +300,7 @@ const Home = () => {
                       )}
                     </div>
 
-                    <div className="p-6">
+                    <div className="p-6 bg-white dark:bg-gray-800 transition-colors duration-300">
                       {/* Event Completed Badge */}
                       {isEventCompleted && (
                         <div className="mb-3">
@@ -375,18 +333,18 @@ const Home = () => {
                         )}
                       </div>
 
-                      <h3 className="text-xl font-semibold text-gray-900 mb-2 group-hover:text-gradient-primary transition-all duration-300 line-clamp-2 animate-text-glow">
+                      <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2 group-hover:text-gradient-primary transition-all duration-300 line-clamp-2 animate-text-glow">
                         {event.title}
                       </h3>
 
                       <div className="space-y-2 mb-4">
-                        <div className="flex items-center text-gray-600">
+                        <div className="flex items-center text-gray-600 dark:text-gray-400">
                           <Calendar className="h-4 w-4 mr-2" />
                           <span className="text-sm">
                             {format(new Date(event.eventDate), 'MMM dd, yyyy • h:mm a')}
                           </span>
                         </div>
-                        <div className="flex items-center text-gray-600">
+                        <div className="flex items-center text-gray-600 dark:text-gray-400">
                           <MapPin className="h-4 w-4 mr-2" />
                           <span className="text-sm">
                             {event.venue?.name}, {event.venue?.city}
@@ -396,12 +354,12 @@ const Home = () => {
 
                       <div className="flex items-center justify-between">
                         <div>
-                          <span className={`text-2xl font-bold animate-heartbeat ${isEventCompleted ? 'text-gray-500' : 'text-gradient-primary'}`}>
+                          <span className={`text-2xl font-bold animate-heartbeat ${isEventCompleted ? 'text-gray-500 dark:text-gray-600' : 'text-gradient-primary'}`}>
                             <Price amount={event.price} size="2xl" />
                           </span>
-                          <span className="text-gray-500 text-sm ml-1">per ticket</span>
+                          <span className="text-gray-500 dark:text-gray-400 text-sm ml-1">per ticket</span>
                         </div>
-                        <div className="text-sm text-gray-500">
+                        <div className="text-sm text-gray-500 dark:text-gray-400">
                           {isEventCompleted ? 'Completed' : `${event.availableTickets} tickets left`}
                         </div>
                       </div>
@@ -437,7 +395,7 @@ const Home = () => {
             Ready to Create <span className="bg-gradient-to-r from-yellow-400 via-orange-400 to-cyan-400 bg-clip-text text-transparent">Memories</span>?
           </h2>
           <p className="text-xl text-gray-300 mb-10 max-w-2xl mx-auto animate-fade-in leading-relaxed" style={{ animationDelay: '0.3s' }}>
-            Join thousands of event-goers who trust EventHub for their entertainment needs.
+            Join thousands of event-goers who trust TrekNTiks for their entertainment needs.
             Book your next adventure today!
           </p>
           <div className="flex flex-col sm:flex-row gap-6 justify-center animate-slide-up" style={{ animationDelay: '0.6s' }}>

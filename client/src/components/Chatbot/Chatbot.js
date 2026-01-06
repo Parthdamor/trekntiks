@@ -13,8 +13,8 @@ const Chatbot = () => {
     {
       id: 1,
       text: isAuthenticated 
-        ? `Hi ${user?.firstName}! I'm EventHub Assistant. I can help you find events and guide you to book tickets. What are you looking for?`
-        : "Hi! I'm EventHub Assistant. I can help you find events and guide you to the booking page. What are you looking for?",
+        ? `Hi ${user?.firstName}! I'm TrekNTiks Assistant. I can help you find events and guide you to book tickets. What are you looking for?`
+        : "Hi! I'm TrekNTiks Assistant. I can help you find events and guide you to the booking page. What are you looking for?",
       sender: 'bot',
       timestamp: new Date(),
     },
@@ -239,8 +239,8 @@ const Chatbot = () => {
         {
           id: Date.now(),
           text: isAuthenticated 
-            ? `Hi ${user?.firstName}! I'm EventHub Assistant. I can help you find events and guide you to book tickets. What are you looking for?`
-            : "Hi! I'm EventHub Assistant. I can help you find events and guide you to the booking page. What are you looking for?",
+            ? `Hi ${user?.firstName}! I'm TrekNTiks Assistant. I can help you find events and guide you to book tickets. What are you looking for?`
+            : "Hi! I'm TrekNTiks Assistant. I can help you find events and guide you to the booking page. What are you looking for?",
           sender: 'bot',
           timestamp: new Date(),
         },
@@ -315,7 +315,7 @@ const Chatbot = () => {
                 </div>
                 <div>
                   <h3 className="font-semibold flex items-center text-lg">
-                    EventHub Assistant
+                    TrekNTiks Assistant
                     {aiStatus?.status === 'online' && (
                       <Zap className="h-4 w-4 ml-2 text-yellow-300 animate-pulse" title="AI Powered" />
                     )}

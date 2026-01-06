@@ -2,17 +2,92 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
 import { useForm } from 'react-hook-form';
 import { Plus, Edit, Trash2, Eye, Calendar, MapPin } from 'lucide-react';
-import { eventsAPI, categoriesAPI, venuesAPI } from '../../services/api';
+import { eventsAPI, categoriesAPI, venuesAPI, ticketTypesAPI } from '../../services/api';
 import LoadingSpinner from '../../components/UI/LoadingSpinner';
 import Price from '../../components/Currency/Price';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
+import TicketTypeCard from '../../components/Admin/TicketTypeCard';
+import EventTicketTypesCell from '../../components/Admin/EventTicketTypesCell';
+
+// Predefined ticket type templates
+const TICKET_TYPE_TEMPLATES = {
+  'General': {
+    name: 'General',
+    description: 'Standard entry ticket with basic access',
+    benefits: ['Standard Entry', 'Basic Access'],
+    color: '#6B7280',
+    defaultPrice: 500,
+    defaultQuantity: 200
+  },
+  'VIP': {
+    name: 'VIP',
+    description: 'VIP access with priority entry and better seating',
+    benefits: ['Priority Entry', 'Better Seating', 'Separate Queue'],
+    color: '#9333EA',
+    defaultPrice: 2000,
+    defaultQuantity: 50
+  },
+  'VVIP': {
+    name: 'VVIP',
+    description: 'Luxury experience with best amenities',
+    benefits: ['Best Seats', 'Lounge Access', 'Meet & Greet', 'Special Treatment'],
+    color: '#DC2626',
+    defaultPrice: 5000,
+    defaultQuantity: 20
+  },
+  'Early Bird': {
+    name: 'Early Bird',
+    description: 'Discounted early booking offer - Limited time',
+    benefits: ['Discounted Price', 'Same as General'],
+    color: '#10B981',
+    defaultPrice: 400,
+    defaultQuantity: 100
+  },
+  'Silver': {
+    name: 'Silver',
+    description: 'Entry tier ticket with standard seating',
+    benefits: ['Standard Seating', 'Basic Access'],
+    color: '#94A3B8',
+    defaultPrice: 500,
+    defaultQuantity: 150
+  },
+  'Gold': {
+    name: 'Gold',
+    description: 'Mid-tier premium ticket with better benefits',
+    benefits: ['Better Seating', 'Priority Entry', 'Premium Access'],
+    color: '#F59E0B',
+    defaultPrice: 1000,
+    defaultQuantity: 75
+  },
+  'Platinum': {
+    name: 'Platinum',
+    description: 'Top-tier premium experience with best seats',
+    benefits: ['Best Seating', 'VIP Lounge', 'Priority Services', 'Exclusive Access'],
+    color: '#E5E7EB',
+    defaultPrice: 2500,
+    defaultQuantity: 30
+  }
+};
 
 const Events = () => {
   const queryClient = useQueryClient();
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [ticketTypes, setTicketTypes] = useState([
+    {
+      id: Date.now(),
+      name: 'General',
+      description: 'Standard entry ticket with basic access',
+      price: 500,
+      total_tickets: 200,
+      benefits: ['Standard Entry', 'Basic Access'],
+      color: '#6B7280',
+      sort_order: 1
+    }
+  ]);
+  const [showTicketTypeDropdown, setShowTicketTypeDropdown] = useState(false);
 
   // Fetch events with auto-refresh
   const { data: eventsData, isLoading: eventsLoading, error: eventsError, refetch } = useQuery(
@@ -49,44 +124,132 @@ const Events = () => {
 
   // Create event mutation
   const createEventMutation = useMutation(
-    (eventData) => eventsAPI.createEvent(eventData),
+    async (eventData) => {
+      try {
+        console.log('🔍 Creating event with data:', eventData);
+        
+        // Create event first
+        const eventResponse = await eventsAPI.createEvent(eventData);
+        console.log('✅ Event created:', eventResponse.data);
+        
+        const eventId = eventResponse.data.eventId;
+        
+        if (!eventId) {
+          throw new Error('Event ID not received from server');
+        }
+        
+        console.log('🎫 Creating ticket types for event:', eventId);
+        
+        // Create ticket types
+        let successCount = 0;
+        for (const ticketType of ticketTypes) {
+          try {
+            await ticketTypesAPI.createTicketType(eventId, {
+              name: ticketType.name,
+              description: ticketType.description,
+              price: ticketType.price,
+              total_tickets: ticketType.total_tickets,
+              benefits: ticketType.benefits,
+              color: ticketType.color,
+              sort_order: ticketType.sort_order || 1
+            });
+            successCount++;
+            console.log(`✅ Ticket type created: ${ticketType.name}`);
+          } catch (ticketError) {
+            console.error(`❌ Failed to create ticket type ${ticketType.name}:`, ticketError);
+            throw new Error(`Failed to create ${ticketType.name} ticket type: ${ticketError.response?.data?.message || ticketError.message}`);
+          }
+        }
+        
+        console.log(`✅ All ${successCount} ticket types created successfully`);
+        return eventResponse;
+      } catch (error) {
+        console.error('❌ Create event mutation error:', error);
+        throw error;
+      }
+    },
     {
       onSuccess: (response) => {
         console.log('✅ Event created successfully:', response);
-        toast.success('Event created successfully!');
+        toast.success('Event created successfully with ticket types!');
         setShowCreateModal(false);
         
         // Reset to first page first
         setCurrentPage(1);
         
-        // Complete cache reset - more aggressive approach
-        queryClient.clear(); // Clear all caches
+        // Invalidate all relevant queries to refresh data
+        queryClient.invalidateQueries(['adminEvents']);
+        queryClient.invalidateQueries(['events']);
+        queryClient.invalidateQueries(['organizerEvents']);
         
-        // Wait a bit then refetch
-        setTimeout(() => {
-          queryClient.refetchQueries(['adminEvents']);
-          queryClient.refetchQueries(['events']);
-          queryClient.refetchQueries(['organizerEvents']);
-          
-          // Force a window reload as last resort
-          if (window.confirm('Event created! Refresh page to see it immediately?')) {
-            window.location.reload();
-          }
-        }, 500);
+        // Invalidate ticket types queries for the new event
+        const eventId = response.data?.eventId;
+        if (eventId) {
+          queryClient.invalidateQueries(['eventTicketTypes', eventId]);
+          queryClient.invalidateQueries(['ticketTypes', eventId]);
+        }
+        
+        // Invalidate all ticket types queries to be safe
+        queryClient.invalidateQueries({ predicate: (query) => 
+          query.queryKey[0] === 'eventTicketTypes' || query.queryKey[0] === 'ticketTypes'
+        });
         
         reset();
+        // Reset ticket types to default
+        setTicketTypes([
+          {
+            id: Date.now(),
+            name: 'General',
+            description: 'Standard entry ticket with basic access',
+            price: 500,
+            total_tickets: 200,
+            benefits: ['Standard Entry', 'Basic Access'],
+            color: '#6B7280',
+            sort_order: 1
+          }
+        ]);
       },
       onError: (error) => {
         console.error('❌ Create event error:', error);
         console.error('❌ Error response:', error.response?.data);
         
-        if (error.response?.data?.errors) {
-          // Show specific validation errors
-          const errorMessages = error.response.data.errors.map(err => err.msg).join(', ');
-          toast.error(`Validation failed: ${errorMessages}`);
-        } else {
-          toast.error(error.response?.data?.message || 'Failed to create event');
+        // User-friendly error messages
+        let errorMessage = 'Failed to create event';
+        
+        if (error.message && !error.message.includes('Network Error')) {
+          errorMessage = error.message;
+        } else if (error.response?.data?.errors && Array.isArray(error.response.data.errors)) {
+          // Validation errors from backend
+          const errors = error.response.data.errors;
+          const fieldErrors = errors.map(err => {
+            const field = err.path || err.param || 'Field';
+            const fieldName = field.charAt(0).toUpperCase() + field.slice(1);
+            return `${fieldName}: ${err.msg}`;
+          }).join('\n');
+          errorMessage = `Please fix the following errors:\n${fieldErrors}`;
+          
+          // Show each error separately
+          errors.forEach(err => {
+            const field = err.path || err.param || 'Field';
+            const fieldName = field.charAt(0).toUpperCase() + field.slice(1);
+            toast.error(`${fieldName}: ${err.msg}`, { duration: 4000 });
+          });
+          return; // Don't show generic error
+        } else if (error.response?.data?.message) {
+          errorMessage = error.response.data.message;
+        } else if (error.response?.status === 400) {
+          errorMessage = 'Invalid data - Please check all required fields:\n• Title (3-300 characters)\n• Description (10-2000 characters)\n• Category\n• Event Date\n• At least 1 ticket type with price > 0';
+        } else if (error.response?.status === 401) {
+          errorMessage = 'Unauthorized - Please login again';
+        } else if (error.response?.status === 403) {
+          errorMessage = 'Permission denied - Admin access required';
+        } else if (error.response?.status === 500) {
+          errorMessage = 'Server error - Please try again later';
+        } else if (error.message.includes('Network Error')) {
+          errorMessage = 'Network error - Check your internet connection';
         }
+        
+        toast.error(errorMessage, { duration: 6000, style: { whiteSpace: 'pre-line' } });
       },
     }
   );
@@ -148,8 +311,68 @@ const Events = () => {
     error: eventsError
   });
 
+  // Ticket type management functions
+  const addTicketType = (templateName) => {
+    const template = TICKET_TYPE_TEMPLATES[templateName];
+    const newTicketType = {
+      id: Date.now(),
+      name: template.name,
+      description: template.description,
+      price: template.defaultPrice,
+      total_tickets: template.defaultQuantity,
+      benefits: template.benefits,
+      color: template.color,
+      sort_order: ticketTypes.length + 1
+    };
+    setTicketTypes([...ticketTypes, newTicketType]);
+    setShowTicketTypeDropdown(false);
+  };
+
+  const removeTicketType = (id) => {
+    if (ticketTypes.length === 1) {
+      toast.error('At least one ticket type is required');
+      return;
+    }
+    setTicketTypes(ticketTypes.filter(tt => tt.id !== id));
+  };
+
+  const updateTicketType = (id, field, value) => {
+    setTicketTypes(ticketTypes.map(tt => 
+      tt.id === id ? { ...tt, [field]: value } : tt
+    ));
+  };
+
   const onSubmit = (data) => {
     console.log('🔍 Raw form data:', data);
+    
+    // Validate ticket types
+    if (ticketTypes.length === 0) {
+      toast.error('Please add at least one ticket type');
+      return;
+    }
+    
+    // Validate each ticket type
+    for (const tt of ticketTypes) {
+      if (!tt.price || tt.price <= 0) {
+        toast.error(`${tt.name} ticket: Price must be greater than 0`);
+        return;
+      }
+      if (!tt.total_tickets || tt.total_tickets <= 0) {
+        toast.error(`${tt.name} ticket: Quantity must be greater than 0`);
+        return;
+      }
+    }
+    
+    // Calculate total tickets from all ticket types
+    const totalTickets = ticketTypes.reduce((sum, tt) => sum + parseInt(tt.total_tickets || 0), 0);
+    
+    if (totalTickets === 0) {
+      toast.error('Total tickets cannot be 0. Please add ticket quantities.');
+      return;
+    }
+    
+    // Use first ticket type price as base price
+    const basePrice = ticketTypes[0]?.price || 0;
     
     // Convert tags string to array
     const formattedData = {
@@ -158,8 +381,8 @@ const Events = () => {
       categoryId: parseInt(data.categoryId),
       eventDate: data.eventDate,
       endDate: data.endDate || null,
-      price: parseFloat(data.price),
-      totalTickets: parseInt(data.totalTickets),
+      price: basePrice,
+      totalTickets: totalTickets,
       ageRestriction: parseInt(data.ageRestriction) || 0,
       tags: data.tags ? data.tags.split(',').map(tag => tag.trim()).filter(tag => tag) : [],
       imageUrl: data.imageUrl?.trim() || null
@@ -173,6 +396,7 @@ const Events = () => {
     }
 
     console.log('📤 Formatted data being sent:', formattedData);
+    console.log('🎫 Ticket types:', ticketTypes);
 
     if (editingEvent) {
       updateEventMutation.mutate({ id: editingEvent.id, data: formattedData });
@@ -207,6 +431,19 @@ const Events = () => {
     reset();
     setEditingEvent(null);
     setShowCreateModal(false);
+    // Reset ticket types to default
+    setTicketTypes([
+      {
+        id: Date.now(),
+        name: 'General',
+        description: 'Standard entry ticket with basic access',
+        price: 500,
+        total_tickets: 200,
+        benefits: ['Standard Entry', 'Basic Access'],
+        color: '#6B7280',
+        sort_order: 1
+      }
+    ]);
   };
 
   return (
@@ -281,7 +518,7 @@ const Events = () => {
                         Date
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Price
+                        Ticket Types
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Tickets
@@ -337,8 +574,8 @@ const Events = () => {
                             {format(new Date(event.eventDate), 'h:mm a')}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          <Price amount={event.price} />
+                        <td className="px-6 py-4 text-sm text-gray-900">
+                          <EventTicketTypesCell eventId={event.id} />
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                           {event.availableTickets} / {event.totalTickets}
@@ -498,18 +735,73 @@ const Events = () => {
                       )}
                     </div>
 
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">Price (₹)</label>
-                      <input
-                        {...register('price', { required: 'Price is required', min: 0 })}
-                        type="number"
-                        step="0.01"
-                        className="input w-full"
-                        placeholder="299.00"
-                      />
-                      {errors.price && (
-                        <p className="mt-1 text-sm text-red-600">{errors.price.message}</p>
-                      )}
+                    {/* Ticket Types Section */}
+                    <div className="md:col-span-2">
+                      <div className="border border-gray-300 rounded-lg p-4 bg-gray-50">
+                        <div className="flex justify-between items-center mb-3">
+                          <h4 className="text-md font-semibold text-gray-900 flex items-center gap-2">
+                            🎫 Ticket Types
+                          </h4>
+                          <span className="text-sm text-gray-600">
+                            Total: {ticketTypes.reduce((sum, tt) => sum + parseInt(tt.total_tickets || 0), 0)} tickets
+                          </span>
+                        </div>
+
+                        {/* Display ticket types */}
+                        <div className="space-y-3 mb-3">
+                          {ticketTypes.map((ticketType) => (
+                            <TicketTypeCard
+                              key={ticketType.id}
+                              ticketType={ticketType}
+                              onUpdate={updateTicketType}
+                              onRemove={removeTicketType}
+                              canRemove={ticketTypes.length > 1}
+                            />
+                          ))}
+                        </div>
+
+                        {/* Add Ticket Type Dropdown */}
+                        <div className="relative">
+                          <button
+                            type="button"
+                            onClick={() => setShowTicketTypeDropdown(!showTicketTypeDropdown)}
+                            className="btn btn-outline w-full flex items-center justify-center gap-2"
+                          >
+                            <Plus className="h-4 w-4" />
+                            Add Ticket Type
+                          </button>
+
+                          {showTicketTypeDropdown && (
+                            <div className="absolute z-10 mt-2 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
+                              {Object.keys(TICKET_TYPE_TEMPLATES).map((templateName) => {
+                                const template = TICKET_TYPE_TEMPLATES[templateName];
+                                return (
+                                  <button
+                                    key={templateName}
+                                    type="button"
+                                    onClick={() => addTicketType(templateName)}
+                                    className="w-full text-left px-4 py-3 hover:bg-gray-50 border-b border-gray-100 last:border-b-0 transition-colors"
+                                  >
+                                    <div className="flex items-center gap-3">
+                                      <div
+                                        className="w-4 h-4 rounded-full flex-shrink-0"
+                                        style={{ backgroundColor: template.color }}
+                                      />
+                                      <div className="flex-1">
+                                        <div className="font-medium text-gray-900">{templateName}</div>
+                                        <div className="text-xs text-gray-500">{template.description}</div>
+                                        <div className="text-xs text-gray-600 mt-1">
+                                          Default: ₹{template.defaultPrice} × {template.defaultQuantity} tickets
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
                     <div>
@@ -531,19 +823,6 @@ const Events = () => {
                         type="datetime-local"
                         className="input w-full"
                       />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">Total Tickets</label>
-                      <input
-                        {...register('totalTickets', { required: 'Total tickets is required', min: 1 })}
-                        type="number"
-                        className="input w-full"
-                        placeholder="100"
-                      />
-                      {errors.totalTickets && (
-                        <p className="mt-1 text-sm text-red-600">{errors.totalTickets.message}</p>
-                      )}
                     </div>
 
                     <div>
